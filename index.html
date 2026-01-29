@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSTEP PRO: ANH TRAI SAY HI EDITION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #1e1e2e;
+            --sidebar-bg: #2d2d44;
+            --primary: #ff6b6b; /* Cam đào - Anh Trai Say Hi */
+            --secondary: #ff9ff3; /* Hồng - Em Xinh */
+            --accent: #54a0ff;
+            --text-main: #ecf0f1;
+            --text-muted: #bdc3c7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR TRÁI --- */
+        .sidebar {
+            width: 320px;
+            background-color: var(--sidebar-bg);
+            display: flex; flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 20px; text-align: center; font-size: 1.6rem; font-weight: 900;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            letter-spacing: 1px;
+        }
+
+        .menu-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .menu-list::-webkit-scrollbar { width: 5px; }
+        .menu-list::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 5px; }
+
+        .menu-category {
+            font-size: 0.85rem; text-transform: uppercase; color: var(--accent);
+            margin: 20px 0 8px 10px; font-weight: 800; letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;
+        }
+
+        .menu-item {
+            display: block; width: 100%; padding: 12px 15px; margin-bottom: 5px;
+            text-align: left; background: transparent; border: none; border-radius: 8px;
+            color: var(--text-muted); cursor: pointer; transition: 0.2s; font-size: 0.95rem; font-weight: 500;
+        }
+        .menu-item:hover { background: rgba(255,255,255,0.05); color: white; padding-left: 20px; }
+        .menu-item.active { background: linear-gradient(90deg, var(--primary), transparent); color: white; font-weight: 700; padding-left: 20px;}
+
+        /* --- NỘI DUNG CHÍNH --- */
+        .main-content {
+            flex: 1; display: flex; flex-direction: column;
+            background: radial-gradient(circle at top right, #2b2b40, #1e1e2e);
+            position: relative;
+        }
+
+        .content-scroll { padding: 40px; overflow-y: auto; height: 100%; scroll-behavior: smooth; }
+
+        .lesson-container { max-width: 900px; margin: 0 auto; padding-bottom: 150px; }
+
+        .lesson-header {
+            font-size: 2.2rem; font-weight: 800; color: var(--secondary);
+            margin-bottom: 30px; text-shadow: 0 0 15px rgba(255, 159, 243, 0.3);
+            border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 10px;
+        }
+
+        .qa-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px; padding: 30px; margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .question-box {
+            font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 20px;
+            display: flex; gap: 15px; line-height: 1.5;
+        }
+        .question-icon { color: var(--primary); margin-top: 5px; }
+
+        .answer-box {
+            background: rgba(0,0,0,0.3); padding: 25px; border-radius: 12px;
+            font-size: 1.1rem; line-height: 1.8; color: #dfe6e9;
+            white-space: pre-wrap; /* Quan trọng: Giữ nguyên định dạng xuống dòng */
+            border-left: 4px solid var(--primary);
+            display: none; /* Mặc định ẩn */
+            margin-top: 20px;
+        }
+
+        /* Nút chức năng */
+        .controls { margin-top: 15px; display: flex; gap: 10px; }
+        .btn {
+            padding: 10px 20px; border-radius: 30px; border: none; font-weight: 700;
+            cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-reveal { background: var(--primary); color: white; }
+        .btn-reveal:hover { box-shadow: 0 0 15px var(--primary); transform: translateY(-2px); }
+        
+        textarea.practice-area {
+            width: 100%; height: 120px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            padding: 15px; color: white; font-size: 1rem; margin-bottom: 10px;
+            resize: vertical; font-family: 'Montserrat', sans-serif;
+        }
+        textarea.practice-area:focus { outline: none; border-color: var(--accent); background: rgba(255,255,255,0.1); }
+
+        /* --- CỘT PHẢI (WIDGETS) --- */
+        .widgets-panel {
+            width: 340px; background: rgba(30, 30, 46, 0.95);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            display: flex; flex-direction: column;
+            padding: 20px; gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .widget-card {
+            background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* YouTube Embed */
+        .music-player {
+            width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden;
+            background: #000; border: 1px solid #444; position: relative;
+        }
+        .music-controls { display: flex; gap: 10px; margin-top: 15px; }
+        .music-btn {
+            flex: 1; padding: 10px; font-size: 0.85rem; background: rgba(255,255,255,0.1);
+            color: #aaa; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 700;
+        }
+        .music-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+        .music-btn.active { background: var(--primary); color: white; box-shadow: 0 0 10px rgba(255, 107, 107, 0.4); }
+        .music-btn.secondary.active { background: var(--secondary); box-shadow: 0 0 10px rgba(255, 159, 243, 0.4); }
+
+        /* Timer */
+        .timer-display {
+            font-size: 3.5rem; font-weight: 800; color: var(--accent);
+            text-align: center; margin: 10px 0; font-family: monospace;
+        }
+        .timer-btn {
+            width: 100%; padding: 12px; background: white; color: black;
+            border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .timer-btn:hover { transform: scale(1.02); }
+
+        @media (max-width: 1100px) {
+            .widgets-panel { display: none; } /* Ẩn widget trên màn hình nhỏ để tập trung học */
+            .sidebar { width: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">VSTEP PRO</div>
+        <div class="menu-list" id="menu-list">
+            </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-scroll">
+            <div class="lesson-container" id="lesson-container">
+                </div>
+        </div>
+    </div>
+
+    <div class="widgets-panel">
+        <div class="widget-card">
+            <h4 style="color: var(--secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Music Station</h4>
+            <div class="music-player">
+                <iframe id="yt-embed" 
+                    src="https://www.youtube.com/embed/gNi_6U5Pm_o?autoplay=1&mute=1" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <p style="font-size: 0.8rem; color: #888; margin-top: 10px; text-align: center;">
+                <i class="fas fa-volume-mute"></i> Video tự động tắt tiếng. Hãy bấm vào loa trên video để nghe.
+            </p>
+            <div class="music-controls">
+                <button class="music-btn active" onclick="playMusic('anh_trai', this)">ANH TRAI SAY HI</button>
+                <button class="music-btn secondary" onclick="playMusic('em_xinh', this)">EM XINH SAY HI</button>
+            </div>
+        </div>
+
+        <div class="widget-card">
+            <h4 style="color: var(--primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Pomodoro Timer</h4>
+            <div class="timer-display" id="timer">25:00</div>
+            <button class="timer-btn" onclick="toggleTimer()">START / PAUSE</button>
+            <button class="timer-btn" onclick="resetTimer()" style="background: transparent; color: #aaa; border: 1px solid #555; margin-top: 10px;">RESET</button>
+        </div>
+    </div>
+
+<script>
+    // =========================================================================
+    // DỮ LIỆU ĐẦY ĐỦ NGUYÊN VĂN TỪ FILE PDF (WORD-FOR-WORD)
+    // =========================================================================
+    
+    const fullData = {
+        // --- SPEAKING PART 1 ---
+        'sp1_hobbies': {
+            category: "Speaking Part 1",
+            title: "Hobbies & Interests",
+            content: [
+                {
+                    q: "What do you often do in your free time?",
+                    a: "I often read books in my free time. That's because it's fun and interesting. It makes me feel good and gives me energy. So, It helps to reduce my stress. Also, it's a good way to kill time."
+                },
+                {
+                    q: "Do you play sports?",
+                    a: "Yes, I do. I often play badminton. That's because it's fun and interesting. It makes me feel good and gives me energy. Also, it's a good way to kill time. Actually, I usually play badminton with my best friend, Phuong, because I have a tight relationship with her."
+                },
+                {
+                    q: "Do you watch TV?",
+                    a: "Yes, I do. I often watch TV after dinner with my family. We watch our favorite TV shows together."
+                },
+                {
+                    q: "Do you read books?",
+                    a: "Yes, I do. I am a big fan of books. That's because it can help to reduce the stress and improve my knowledge. Also, it's a good way to kill time."
+                }
+            ]
+        },
+        'sp1_family': {
+            category: "Speaking Part 1",
+            title: "Family",
+            content: [
+                {
+                    q: "Who never cooks in your family?",
+                    a: "Actually, I never cook in the family. This is because I'm too busy with my work and I hardly have time to do other things. So, my mom often cooks for me and my family."
+                },
+                {
+                    q: "I would like to talk about my family.",
+                    a: "There are 4 people in my family: my parents, me and my sister. My parents are farmers. My sister and I are university students.\n\nI like talking with my mom. She is very patient to me and she often gives me helpful advice whenever I have problems.\n\nMy family often watch TV after dinner together. Also, we play sports or go picnic at the weekend."
+                }
+            ]
+        },
+        'sp1_transport': {
+            category: "Speaking Part 1",
+            title: "Transport",
+            content: [
+                {
+                    q: "How do you usually get to and from work/college? Why?",
+                    a: "I usually get to and from college by motorbike. Because my house is near my school, it takes me only 10 minutes to go to school by motorbike. ALSO, my area doesn't have public transport. So, I use my motorbike every day to go to school."
+                },
+                {
+                    q: "How often do you take taxis?",
+                    a: "I never take a taxi. That's because it's a waste of money. It costs a lot of money to go by taxi. Since I'm a university student, I live on a tight budget."
+                }
+            ]
+        },
+        'sp1_food': {
+            category: "Speaking Part 1",
+            title: "Food",
+            content: [
+                {
+                    q: "What food do you like best?",
+                    a: "Well, I like Banh Loc best - which is the traditional food of my hometown, Hue. And it's very popular with tourists too."
+                },
+                {
+                    q: "What do you usually have for breakfast?",
+                    a: "I usually have bread for breakfast. That's because it is easy to eat and it's also very delicious. Moreover, it's convenient to buy bread because people sell bread a lot on the streets."
+                },
+                {
+                    q: "How often do you eat out?",
+                    a: "I eat out at restaurants once or twice a month. Sometimes my mom is too busy to cook for the family, so my family will eat at the restaurant instead."
+                }
+            ]
+        },
+        'sp1_festivals': {
+            category: "Speaking Part 1",
+            title: "Festivals",
+            content: [
+                {
+                    q: "What's your favorite festival?",
+                    a: "My favorite festival is the Hue Traditional Food Festival. I go there every year with my friends to enjoy delicious food. There are also many entertaining performances."
+                },
+                {
+                    q: "How did you last celebrate your birthday?",
+                    a: "I last celebrated my birthday party in September. I invited my family and some friends to a restaurant. We had a meal together and then we sang karaoke."
+                }
+            ]
+        },
+
+        // --- SPEAKING PART 2 ---
+        'sp2_relax': {
+            category: "Speaking Part 2",
+            title: "Relaxing Weekend",
+            content: [
+                {
+                    q: "Situation: Which of the following would be the best way to spend a relaxing weekend: watching TV at home, going on a trip, or hanging out with friends in a café?",
+                    a: "My situation is there are 3 options to spend a relaxing weekend: watching TV at home, going on a trip, or hanging out with friends in a café.\n\nWhen choosing among the three options, I believe that **hanging out with friends in a café** is the best choice for several reasons.\nFirst, it is good and suitable. Many people would choose to hang out with friends in a café in this situation. So, it's a common choice.\nIn addition, it's fun and interesting. It makes me feel good and gives me energy. So, It helps to reduce my stress. Also, it's a good way to kill time.\nFinally, it saves money. A cup of coffee is cheap. It costs only 25 thousand VND.\n\nHowever, there are several reasons why I don't choose the other options.\nFirst, it is boring to watch TV at home. It's very stressful.\nMoreover, it is inconvenient to go on a trip. It is very expensive and time-consuming.\n\nTaking everything into consideration, I would go for hanging out with friends in a café."
+                }
+            ]
+        },
+        'sp2_gift': {
+            category: "Speaking Part 2",
+            title: "Birthday Gift",
+            content: [
+                {
+                    q: "Situation: You are considering a birthday present for a friend. There are three suggestions: a clothing item, a book, a pair of movie tickets.",
+                    a: "When choosing among the three options, I believe that **a book** is the best choice for several reasons.\nFirst, it is good and suitable. So, it's a common choice.\nIn addition, My friend loves reading books. It's fun and interesting. It helps to reduce stress. Also, it's a good way to kill time.\nFinally, It saves money. A book is cheap. It costs only 50 thousand VND. Since I'm a university student, I live on a tight budget.\n\nHowever, there are several reasons why I don't choose the other options.\nFirst, it is not useful. My friend doesn't like watching movies. So, it's a waste of money.\nMoreover, It's a waste of time to buy clothes. It takes a long time to choose a clothing item for her. And she might not like it."
+                }
+            ]
+        },
+        'sp2_trip': {
+            category: "Speaking Part 2",
+            title: "Planning a Trip",
+            content: [
+                {
+                    q: "Situation: It's getting hotter so your family is going to plan a trip: a seaside resort, a lakeside hotel or a countryside cottage.",
+                    a: "I believe that **a seaside resort** is the best choice.\nIt's fun and interesting. We can lie on the sand, enjoy the sunlight, and watch the sunset. It helps reduce stress.\nThe other options are boring or inconvenient."
+                }
+            ]
+        },
+        'sp2_info': {
+            category: "Speaking Part 2",
+            title: "Finding Information",
+            content: [
+                {
+                    q: "Situation: Your best friend Mai is going to write a mobile phone app review. Ways to find info: asking someone, using a search engine (Google), reading a magazine.",
+                    a: "I believe that **using a search engine such as Google** is the best choice.\nIt saves money (it's free) and there is a lot of information.\nIt saves time and is convenient.\nBuying magazines is a waste of money and asking someone is time-consuming."
+                }
+            ]
+        },
+        'sp2_speaker': {
+            category: "Speaking Part 2",
+            title: "Inviting Speaker",
+            content: [
+                {
+                    q: "Situation: A youth club is inviting a speaker to talk about life experience. Options: a famous singer, a company president, an excellent student.",
+                    a: "I believe that **a company president** is the best choice.\nThe president has a lot of life experience to share. We can learn skills like problem-solving.\nA famous singer is expensive (waste of money), and a student lacks experience."
+                }
+            ]
+        },
+
+        // --- SPEAKING PART 3 ---
+        'sp3_zoos': {
+            category: "Speaking Part 3",
+            title: "Animals in Zoos",
+            content: [
+                {
+                    q: "Topic: There are many disadvantages of keeping animals in zoos.",
+                    a: "There are many disadvantages of keeping animals in zoos.\n\nFirstly, animals can **lack survival skills**. People feed the animals in zoos so these animals cannot hunt for food themselves. It is not good for their health and behavior.\n\nSecondly, animals can **lack living space**. Some big animals like elephants and lions need open space to move and run freely, but space is limited in zoos.\n\nFinally, animals can **lose freedom** in zoos. They are always kept in cages and don’t have the chance to go out and run freely.\n\nTherefore, These are the disadvantages of keeping animals in zoos.\n\n(Follow-up Questions)\nThere are some benefits of keeping animals in zoos. Firstly, we can keep them safe. We can protect the animals that are in danger. We can provide food and shelter for them. Secondly, we can make money when keeping animals in zoos. We can sell tickets to the zoo. Finally, we can teach children knowledge about animals at the zoo."
+                }
+            ]
+        },
+        'sp3_reading': {
+            category: "Speaking Part 3",
+            title: "Reading Habits",
+            content: [
+                {
+                    q: "Topic: Reading habit should be encouraged among teenagers.",
+                    a: "Reading habit should be encouraged among teenagers for the following reasons.\n\nFirstly, reading can **help teenagers reduce stress**. They can be stressed about many things, such as their friends or their school work. Reading books is fun and interesting.\n\nSecondly, reading can **increase knowledge**. For example, if they want to know more about history, they can read history books.\n\nFinally, reading can **improve memory**.\n\nTherefore, reading habit should be encouraged among teenagers."
+                }
+            ]
+        },
+         'sp3_transport': {
+            category: "Speaking Part 3",
+            title: "Public Transport",
+            content: [
+                {
+                    q: "Topic: There are many advantages of going by bus.",
+                    a: "There are many advantages of going by bus.\nFirstly, it helps to **protect the environment** by reducing the number of vehicles and emission.\nSecondly, it **saves money**. The bus ticket is cheap (5,000 VND).\nFinally, it helps to **reduce traffic jams**.\nTherefore, going by bus has many advantages."
+                }
+            ]
+        },
+
+        // --- WRITING TASK 1 ---
+        'wt1_aldora': {
+            category: "Writing Task 1",
+            title: "Letter to Aldora",
+            content: [
+                {
+                    q: "You have just received a letter from one of your close friends, Aldora from England. She is looking forward to your visit to London. Write a letter to her.",
+                    a: "Dear Aldora,\n\nThanks for your email. I hope you and your family are well. I'm excited to see you in London soon.\n\nFirstly, I want to tell you about my arrival time. My flight arrives at 9 in the morning on the 25th of October. I'm very happy that you can pick me up from the airport. I am sure you will recognise me because I haven't changed at all in the last 5 years.\n\nI haven't been to London before. This is the first time I come to London. I will stay there for 5 days. During my stay, I want to visit Big Ben Tower and some interesting places as well. Also, I want to try some traditional food and delicious dishes.\n\nI have to get back to work now. I look forward to seeing you soon in London.\n\nAll the best,"
+                }
+            ]
+        },
+        'wt1_complaint': {
+            category: "Writing Task 1",
+            title: "Complaint Sports Center",
+            content: [
+                {
+                    q: "Write a letter to a sports center manager complaining about the service (changing room, equipment).",
+                    a: "Dear Mr. Smith,\n\nThank you for your email. I am writing to give my opinions so that you can improve the service quality for your sports center.\n\nFirst of all, I chose your center because it is near my house. It takes about 10 minutes to go from my house to the center.\n\nSecondly, I am satisfied using the sports facilities. The equipment is very new and modern. However, I am unhappy with the changing room. It takes too much time to wait for it. Therefore, I want to have more changing rooms. Finally, I would like to have new yoga equipment. I plan to do yoga next month.\n\nI look forward to receiving your reply soon.\n\nBest regards,"
+                }
+            ]
+        },
+        'wt1_job': {
+            category: "Writing Task 1",
+            title: "Job Application",
+            content: [
+                {
+                    q: "Write a letter to apply for the position of admin executive as advertised.",
+                    a: "Dear Sir or Madam,\n\nI am writing to apply for the position of admin executive as advertised on vietnamworks.com. I have enclosed my CV and a resume for your reference.\n\nI graduated from Hue University of Economics in Human Resources in 2019. I have been working as an HR staff at Simons Company for 2 years. I was in charge of all activities related to the company's office facilities. Besides, I am proficient in English and I have an English Certificate of B2 level.\n\nI believe that my educational background and experience would make me a good fit. Therefore, I hope that I will be contacted for an interview.\n\nBest Regards,"
+                }
+            ]
+        },
+        'wt1_wallet': {
+            category: "Writing Task 1",
+            title: "Thank you (Wallet)",
+            content: [
+                {
+                    q: "Someone found your wallet. Write an email to thank him and tell him what happened.",
+                    a: "Dear Mr. Smith,\n\nI hope this email finds you well. I am writing to thank you for finding my wallet.\n\nTwo days ago, while I was shopping at the Vincom Mall, I realized that my wallet was missing. I believed I lost it on the second floor, when I came back from the restroom. I was really sad because I kept all the important documents in the wallet.\n\nCould you please give me your address so that I can come and get my wallet back? Or, I can meet you at a coffee shop near your house.\n\nOnce again, I really appreciate your kindness.\n\nBest Regards,"
+                }
+            ]
+        },
+
+        // --- WRITING TASK 2 ---
+        'wt2_online': {
+            category: "Writing Task 2",
+            title: "Online Learning",
+            content: [
+                {
+                    q: "Discuss the advantages and disadvantages of online learning.",
+                    a: "Online learning is a form of distance learning that takes place over the Internet. Some people believe that e-learning will replace traditional classes in the future. This essay aims to discuss the advantages and disadvantages of online learning.\n\nOn the one hand, people can study online anywhere anytime conveniently. For example, I am a university student and I have to work part-time. As a result, I don't have enough time to take more classes and I have to take online classes. Now, I can choose to study whenever I want and I don't even have to leave the house.\n\nOn the other hand, it's difficult to focus when studying online. Because people have to study alone at home, they can be distracted by many other things. It will be hard for them to focus on their study. Also, they can become lazy and quit the class if there is no teacher attending.\n\nIn conclusion, although people can study online anywhere anytime conveniently, it's difficult to focus. As a result, one should consider both advantages and disadvantages before deciding to study online."
+                }
+            ]
+        },
+        'wt2_internet': {
+            category: "Writing Task 2",
+            title: "The Internet",
+            content: [
+                {
+                    q: "Discuss the advantages and disadvantages of using the Internet.",
+                    a: "People tend to use the Internet for various purposes. This essay aims to discuss the advantages and disadvantages of using the Internet.\n\nOn the one hand, the Internet is very convenient. It saves money and time. Nowadays, the Internet can be a good resource in any given situation. There is nothing we cannot do by using the Internet.\n\nOn the other hand, it's not good to use the Internet for a long time. Using the Internet for so long can lead to health problems. Also, it can lead to game addictions for children. Their school work will be badly affected.\n\nIn conclusion, although people use the Internet anywhere and anytime conveniently, it can lead to serious problems such as bad health and addictions."
+                }
+            ]
+        },
+        'wt2_stress': {
+            category: "Writing Task 2",
+            title: "Stress",
+            content: [
+                {
+                    q: "Discuss the effects of stress and suggest some solutions.",
+                    a: "Stress is the feeling of being under too much mental or emotional pressure. This essay aims to discuss the effects of stress and suggest some solutions.\n\nThere are some effects of stress. Firstly, people will have negative feelings about life. As a result, some people may drink or use drugs. Another effect is that it can reduce social interactions. Finally, stress can have negative effects on the body and health, leading to headache or stomachache.\n\nHowever, there are some solutions. Firstly, people should have someone to share things with, like talking to friends. A second solution is to do exercise more. It can make them feel good and give them energy.\n\nIn conclusion, both society and individuals should be aware of all the negative effects of stress in order to tackle the problem."
+                }
+            ]
+        },
+        'wt2_braindrain': {
+            category: "Writing Task 2",
+            title: "Brain Drain",
+            content: [
+                {
+                    q: "Discuss the causes of brain drain and suggest several solutions.",
+                    a: "Several studies indicate that brain drain phenomenon has become a common trend in developing countries. It is believed that this phenomenon causes a huge financial loss to the home countries. This essay aims to discuss the causes of brain drain and suggest several solutions.\n\nThere are some reasons for this trend. The main reason is that many people decide to move and stay abroad to have a higher income and a better standard of living. Developed countries have modern facilities and better services. Another reason is that developed countries have a better education system.\n\nHowever, there are some actions that the government can take to solve this problem. Firstly, the government should invest more in modern facilities to improve life quality. For example, they should improve public transport and have more parks. A second measure is to improve the education system. The government should open more high quality schools.\n\nIn conclusion, both governments and society should be aware of all the reasons behind this trend in order to tackle the issue."
+                }
+            ]
+        }
+    };
+
+    // =========================================================================
+    // LOGIC JAVASCRIPT
+    // =========================================================================
+
+    // 1. Tạo Menu
+    const menuList = document.getElementById('menu-list');
+    let currentCategory = "";
+
+    for (const key in fullData) {
+        const item = fullData[key];
+        
+        // Tạo tiêu đề nhóm nếu thay đổi
+        if (item.category !== currentCategory) {
+            currentCategory = item.category;
+            const catHeader = document.createElement('div');
+            catHeader.className = 'menu-category';
+            catHeader.innerText = currentCategory;
+            menuList.appendChild(catHeader);
+        }
+
+        // Tạo nút menu
+        const btn = document.createElement('button');
+        btn.className = 'menu-item';
+        btn.innerText = item.title;
+        btn.onclick = () => loadLesson(key, btn);
+        menuList.appendChild(btn);
+    }
+
+    // 2. Hàm Load Bài Học
+    function loadLesson(key, btnElement) {
+        // Active Style
+        document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        const data = fullData[key];
+        const container = document.getElementById('lesson-container');
+        
+        // Render Header
+        let html = `<div class="lesson-header">${data.title}</div>`;
+
+        // Render Q&A Cards
+        data.content.forEach((qa, index) => {
+            html += `
+                <div class="qa-card">
+                    <div class="question-box">
+                        <i class="fas fa-question-circle question-icon"></i>
+                        <div>${qa.q}</div>
+                    </div>
+                    
+                    <textarea class="practice-area" placeholder="Nhập câu trả lời của bạn để luyện tập..."></textarea>
+                    
+                    <div class="controls">
+                        <button class="btn btn-reveal" onclick="toggleAnswer(this)">
+                            <i class="fas fa-eye"></i> Xem bài mẫu (Full Text)
+                        </button>
+                    </div>
+
+                    <div class="answer-box">${qa.a}</div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+        // Scroll to top
+        document.querySelector('.content-scroll').scrollTop = 0;
+    }
+
+    // 3. Hàm Ẩn/Hiện Đáp Án
+    function toggleAnswer(btn) {
+        const answerBox = btn.parentElement.nextElementSibling;
+        if (answerBox.style.display === 'block') {
+            answerBox.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-eye"></i> Xem bài mẫu (Full Text)';
+            btn.style.background = '#ff6b6b';
+        } else {
+            answerBox.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-eye-slash"></i> Ẩn bài mẫu';
+            btn.style.background = '#54a0ff';
+        }
+    }
+
+    // 4. Music Player & Timer
+    const playlists = {
+        'anh_trai': 'gNi_6U5Pm_o', // Mix Anh Trai Say Hi
+        'em_xinh': 'y8XW8gshY4M'   // Mix Em Xinh
+    };
+
+    function playMusic(type, btn) {
+        document.querySelectorAll('.music-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Sử dụng video ID cụ thể để đảm bảo chạy được
+        let videoId = playlists[type];
+        document.getElementById('yt-embed').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0`;
+    }
+
+    // Timer Logic
+    let timeLeft = 1500;
+    let timerId = null;
+
+    function toggleTimer() {
+        if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+        } else {
+            timerId = setInterval(() => {
+                if(timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerId);
+                    alert("Hết giờ!");
+                }
+            }, 1000);
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerId);
+        timerId = null;
+        timeLeft = 1500;
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+        const s = (timeLeft % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }
+
+    // Load bài đầu tiên mặc định
+    window.onload = () => {
+        // Click bài đầu tiên
+        const firstBtn = document.querySelector('.menu-item');
+        if(firstBtn) firstBtn.click();
+    };
+
+</script>
+</body>
+</html>
